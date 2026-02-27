@@ -1,0 +1,256 @@
+/**
+ * Copyright (c) 2026 WinManApple
+ * Licensed under the MIT License.
+ * See the LICENSE file in the project root for full license information.
+ */
+
+/* =========================================
+   1. 全局变量与基础重置 (实现样式解耦)
+   ========================================= */
+:root {
+    --primary-color: #4A90E2;      /* 主色调：克制理性的蓝色，适合学习软件 */
+    --primary-hover: #357ABD;
+    --bg-color: #F5F7FA;           /* 页面背景色：浅灰，反衬卡片的白色 */
+    --card-bg: #FFFFFF;            /* 卡片背景色 */
+    --text-main: #333333;          /* 主文本色 */
+    --text-muted: #666666;         /* 次要文本色 */
+    --border-color: #E4E7ED;       /* 边框色 */
+    --shadow: 0 4px 12px rgba(0, 0, 0, 0.05); /* 卡片轻微阴影 */
+    --radius: 12px;                /* 圆角大小 */
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    line-height: 1.6;
+    padding-bottom: 40px;
+}
+
+/* =========================================
+   2. 头部与主容器
+   ========================================= */
+header {
+    text-align: center;
+    padding: 30px 20px;
+    background-color: var(--card-bg);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    margin-bottom: 30px;
+}
+
+header h1 {
+    font-size: 1.8rem;
+    color: var(--primary-color);
+}
+
+main {
+    max-width: 1200px; /* 限制最大宽度，保证在大屏幕上的阅读体验 */
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/* =========================================
+   3. 控制面板区 (表单与全局统计)
+   ========================================= */
+.control-panel {
+    background-color: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 25px;
+    box-shadow: var(--shadow);
+    margin-bottom: 30px;
+}
+
+.control-panel h2 {
+    font-size: 1.2rem;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.filter-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 20px;
+    padding: 15px;
+    background-color: var(--bg-color);
+    border-radius: 8px;
+}
+
+.filter-group h3 {
+    font-size: 1rem;
+    color: var(--text-muted);
+    width: 100%; /* 让小标题独占一行 */
+    margin-bottom: 5px;
+}
+
+/* 表单元素规范 */
+input[type="date"],
+input[type="number"] {
+    padding: 8px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    outline: none;
+    font-size: 0.95rem;
+    transition: border-color 0.3s;
+}
+
+input:focus {
+    border-color: var(--primary-color);
+}
+
+button {
+    padding: 9px 18px;
+    background-color: var(--primary-color);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: background-color 0.3s, transform 0.1s;
+}
+
+button:hover {
+    background-color: var(--primary-hover);
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+/* 全局统计结果高亮框 */
+.summary-box {
+    margin-top: 20px;
+    padding: 15px 20px;
+    background-color: #EBF3FA; /* 浅蓝色背景突出显示 */
+    border-left: 4px solid var(--primary-color);
+    border-radius: 4px 8px 8px 4px;
+    font-weight: bold;
+    color: var(--primary-hover);
+}
+
+/* =========================================
+   4. 动态科目展示区 (高度可扩展的响应式网格)
+   ========================================= */
+.subjects-grid {
+    display: grid;
+    grid-template-columns: 1fr; /* 关键修改：强制设为 1 列，每个科目独占一行 */
+    gap: 30px;
+    width: 100%; /* 确保网格不会超出主容器 */
+}
+
+.subject-card {
+    background-color: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    width: 100%; /* 强制卡片宽度不超出父级 */
+    overflow: hidden; /* 防止内部的图表画布溢出卡片边界 */
+}
+
+.subject-card h3 {
+    font-size: 1.1rem;
+    color: var(--text-main);
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.subject-summary {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed var(--border-color);
+}
+
+/* 图表容器必须要有确定的高度，否则 ECharts 无法渲染 */
+.chart-container {
+    width: 100%;
+    height: 350px; 
+    flex-grow: 1;
+    position: relative; /* 配合 ECharts 限制自适应边界 */
+}
+
+/* 移动端适配：屏幕过窄时调整网格最小值和内边距 */
+@media (max-width: 600px) {
+    .subjects-grid {
+        grid-template-columns: 1fr;
+    }
+    .chart-container {
+        height: 300px;
+    }
+    .filter-group {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+/* =========================================
+   5. 动态交互UI (按钮与弹窗)
+   ========================================= */
+.global-actions {
+    margin-top: 15px;
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+}
+
+.btn-primary { background-color: #4A90E2; color: white; }
+.btn-secondary { background-color: #fff; color: #4A90E2; border: 1px solid #4A90E2; }
+.btn-secondary:hover { background-color: #EBF3FA; }
+.btn-success { background-color: #43A047; color: white; }
+.btn-success:hover { background-color: #388E3C; }
+.btn-cancel { background-color: #e0e0e0; color: #333; }
+.btn-cancel:hover { background-color: #d5d5d5; }
+
+/* 弹窗遮罩层 */
+.modal-overlay {
+    display: none; /* 默认隐藏 */
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    justify-content: center; align-items: center;
+    backdrop-filter: blur(3px); /* 磨砂玻璃效果 */
+}
+
+/* 弹窗主体 */
+.modal-content {
+    background-color: var(--card-bg);
+    padding: 30px;
+    border-radius: var(--radius);
+    width: 90%; max-width: 450px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+    from { transform: translateY(-20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+.modal-content h3 { margin-bottom: 20px; color: var(--primary-color); border-bottom: 1px solid #eee; padding-bottom: 10px; }
+.form-group { margin-bottom: 15px; }
+.form-group label { display: block; margin-bottom: 5px; font-weight: bold; color: var(--text-muted); font-size: 0.9rem; }
+.form-group input, .form-group textarea {
+    width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; font-family: inherit;
+}
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 25px; }
+
+/* 卡片内部的操作按钮区域 */
+.card-actions {
+    display: flex; gap: 10px; margin-bottom: 15px;
+}
+.card-actions button {
+    padding: 5px 12px; font-size: 0.85rem; border-radius: 4px;
+}

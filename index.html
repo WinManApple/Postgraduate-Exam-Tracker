@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>考研试卷追踪系统</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="echarts.min.js"></script>
+</head>
+<body>
+    <header>
+        <h1>试卷分数追踪与复习分析</h1>
+        <div class="global-actions">
+            <button id="btn-import" class="btn-secondary">📂 导入数据</button>
+            <input type="file" id="file-import" accept=".js,.json" style="display: none;">
+            
+            <button id="btn-save" class="btn-primary">💾 保存最新 data.js</button>
+            <button id="btn-add-subject" class="btn-success">➕ 新增科目</button>
+        </div>
+    </header>
+
+    <main>
+        <section class="control-panel">
+            <h2>全局统计控制台</h2>
+            <div style="margin-bottom: 20px; text-align: right;">
+                <button id="btn-reset-all" style="background-color: #78909C; color: white;">🔄 重置所有条件 (查看全部)</button>
+            </div>
+            <div class="filter-group" id="subject-filters-container">
+                <h3>按科目查询 (默认全选)：</h3>
+                <div id="subject-checkboxes" style="display: flex; gap: 15px; flex-wrap: wrap;"></div>
+            </div>
+            <div class="filter-group">
+                <h3>按具体日期区间查询：</h3>
+                <label>开始日期:</label> <input type="date" id="start-date">
+                <label>结束日期:</label> <input type="date" id="end-date">
+                <button id="btn-calc-daterange">计算该区间成绩</button>
+            </div>
+            <div class="filter-group">
+                <h3>按前 X 个月快速查询：</h3>
+                <label>计算前</label> <input type="number" id="months-input" min="1" max="24" value="1" style="width: 50px;"> <span>个月</span>
+                <button id="btn-calc-months">快速计算</button>
+            </div>
+            <div id="global-summary-box" class="summary-box">
+                <p>请先导入数据或新增科目...</p>
+            </div>
+        </section>
+
+        <section id="subjects-container" class="subjects-grid">
+            </section>
+    </main>
+
+    <div id="modal-add-subject" class="modal-overlay">
+        <div class="modal-content">
+            <h3>➕ 新增追踪科目</h3>
+            <div class="form-group"><label>科目名称 (如: 301 数学一):</label><input type="text" id="input-sub-name"></div>
+            <div class="form-group"><label>满分值:</label><input type="number" id="input-sub-full" value="150"></div>
+            <div class="form-group">
+                <label>期望分数区间 (可选):</label>
+                <div style="display: flex; gap: 10px;">
+                    <input type="number" id="input-sub-exp-min" placeholder="最低分"> - <input type="number" id="input-sub-exp-max" placeholder="最高分">
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeModal('modal-add-subject')">取消</button>
+                <button class="btn-primary" id="btn-confirm-add-subject">确认创建</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-add-record" class="modal-overlay">
+        <div class="modal-content">
+            <h3>📝 录入新成绩</h3>
+            <div class="form-group"><label>试卷名称:</label><input type="text" id="input-rec-name" placeholder="如: 2026年模拟卷"></div>
+            <div class="form-group"><label>做题日期:</label><input type="date" id="input-rec-date"></div>
+            <div class="form-group">
+                <div style="display: flex; gap: 10px;">
+                    <div style="flex: 1;"><label>实际得分:</label><input type="number" id="input-rec-score" style="width: 100%;"></div>
+                    <div style="flex: 1;"><label>用时 (分钟):</label><input type="number" id="input-rec-time" value="180" style="width: 100%;"></div>
+                </div>
+            </div>
+            <div class="form-group"><label>吐槽与总结 (禁双引号):</label><textarea id="input-rec-notes" rows="3" placeholder="题目太偏？计算粗心？"></textarea></div>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeModal('modal-add-record')">取消</button>
+                <button class="btn-primary" id="btn-confirm-add-record">保存记录</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-edit-target" class="modal-overlay">
+        <div class="modal-content">
+            <h3>🎯 修改期望分数区间</h3>
+            <div class="form-group">
+                <label>新的期望区间:</label>
+                <div style="display: flex; gap: 10px;">
+                    <input type="number" id="input-tar-min" placeholder="最低分"> - <input type="number" id="input-tar-max" placeholder="最高分">
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeModal('modal-edit-target')">取消</button>
+                <button class="btn-primary" id="btn-confirm-edit-target">确认修改</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="logic.js"></script> <script src="app.js"></script>
+</body>
+</html>
